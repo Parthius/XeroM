@@ -64,26 +64,23 @@ jobs:
               sz=${sizes[$dir]}
               target="android/app/src/main/res/$dir"
               mkdir -p "$target"
-              convert "www/icon.png" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "$target/ic_launcher.png"
-              convert "www/icon.png" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "$target/ic_launcher_round.png"
-              convert "www/icon.png" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "$target/ic_launcher_foreground.png"
+              magick "www/icon.png" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "$target/ic_launcher.png" 2>/dev/null || convert "www/icon.png" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "$target/ic_launcher.png"
+              magick "www/icon.png" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "$target/ic_launcher_round.png" 2>/dev/null || convert "www/icon.png" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "$target/ic_launcher_round.png"
+              magick "www/icon.png" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "$target/ic_launcher_foreground.png" 2>/dev/null || convert "www/icon.png" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "$target/ic_launcher_foreground.png"
             done
-            mkdir -p android/app/src/main/res/mipmap-anydpi-v26
-            cat << 'EOF' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/ic_launcher_background"/>
-    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-</adaptive-icon>
-EOF
+            mkdir -p android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
+            printf '%s\n' \
+              '<?xml version="1.0" encoding="utf-8"?>' \
+              '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">' \
+              '    <background android:drawable="@color/ic_launcher_background"/>' \
+              '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>' \
+              '</adaptive-icon>' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
             cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-            COLORS_FILE="android/app/src/main/res/values/ic_launcher_background.xml"
-            cat << 'EOF' > "$COLORS_FILE"
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="ic_launcher_background">#000000</color>
-</resources>
-EOF
+            printf '%s\n' \
+              '<?xml version="1.0" encoding="utf-8"?>' \
+              '<resources>' \
+              '    <color name="ic_launcher_background">#000000</color>' \
+              '</resources>' > android/app/src/main/res/values/ic_launcher_background.xml
           fi
 
       - name: Build Debug APK
@@ -100,7 +97,7 @@ EOF
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: xerom-debug-apk
+          name: wt-event-calc-debug-apk
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/apk/debug/app-debug.apk.sha256
