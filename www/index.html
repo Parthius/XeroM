@@ -25,7 +25,6 @@
       --text-primary: #FFFFFF;
       --text-secondary: rgba(235, 235, 245, 0.62);
       --text-tertiary: rgba(235, 235, 245, 0.38);
-      --hero-sticky-fade: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.72) 72%, rgba(0, 0, 0, 0) 100%);
       --sheet-bg: rgba(28, 28, 30, 0.94);
       --sheet-backdrop: rgba(0, 0, 0, 0.56);
       --copy-btn-bg: rgba(255, 255, 255, 0.08);
@@ -49,7 +48,9 @@
       --radius-card: 22px;
       --radius-md: 16px;
       --radius-sm: 12px;
-      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      /* Ultra-smooth spring physics */
+      --spring: cubic-bezier(0.2, 0.9, 0.3, 1);
+      --smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
       --font-fa: "Vazirmatn", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
       --font-en: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Vazirmatn", system-ui, sans-serif;
     }
@@ -72,7 +73,6 @@
       --text-primary: #000000;
       --text-secondary: rgba(60, 60, 67, 0.68);
       --text-tertiary: rgba(60, 60, 67, 0.42);
-      --hero-sticky-fade: linear-gradient(180deg, rgba(242, 242, 247, 0.94) 0%, rgba(242, 242, 247, 0.74) 72%, rgba(242, 242, 247, 0) 100%);
       --sheet-bg: rgba(242, 242, 247, 0.95);
       --sheet-backdrop: rgba(0, 0, 0, 0.34);
       --copy-btn-bg: rgba(0, 0, 0, 0.05);
@@ -186,7 +186,7 @@
         font-variant-numeric: tabular-nums;
         color: var(--text-primary);
         width: 54px;
-        transition: color 0.3s ease;
+        transition: color 0.4s var(--smooth);
       }
 
       .dynamic-island {
@@ -216,7 +216,7 @@
         width: 66px;
         justify-content: flex-end;
         color: var(--text-primary);
-        transition: color 0.3s ease;
+        transition: color 0.4s var(--smooth);
       }
 
       .home-indicator-wrap {
@@ -233,7 +233,7 @@
         height: 5px;
         border-radius: 999px;
         background: var(--home-indicator-bg);
-        transition: background 0.3s ease;
+        transition: background 0.4s var(--smooth);
       }
     }
 
@@ -249,66 +249,81 @@
       overflow: hidden;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: max(env(safe-area-inset-bottom, 0px), 16px);
-      transition: background-color 0.3s ease, color 0.3s ease;
+      transition: background-color 0.45s var(--smooth), color 0.35s var(--smooth);
     }
 
     /* Default iOS Match Green */
     .app-shell[data-tab="match"][data-faction="default"] {
       --accent: #30D158;
       --accent-soft: rgba(48, 209, 88, 0.18);
-      --accent-glow: rgba(48, 209, 88, 0.28);
-      --accent-secondary-glow: rgba(48, 209, 176, 0.16);
+      --accent-glow: rgba(48, 209, 88, 0.3);
+      --accent-secondary-glow: rgba(48, 209, 176, 0.18);
       --accent-text: #04150A;
     }
 
-    /* 8 Faction Themes */
+    /* Authentic Faction Themes (9 Nations) */
+    /* USA: Stars & Stripes Navy Blue + Warm Brass/Gold + Crimson Accent */
     .app-shell[data-faction="usa"] {
-      --accent: #C9A227;
-      --accent-soft: rgba(201, 162, 39, 0.18);
-      --accent-glow: rgba(201, 162, 39, 0.28);
-      --accent-secondary-glow: rgba(114, 130, 68, 0.18);
-      --accent-text: #1A1402;
+      --accent: #3C78D8;
+      --accent-soft: rgba(60, 120, 216, 0.22);
+      --accent-glow: rgba(60, 120, 216, 0.34);
+      --accent-secondary-glow: rgba(178, 34, 52, 0.24);
+      --accent-text: #FFFFFF;
     }
+    /* USSR: Soviet Crimson Red + Gold Star glow */
     .app-shell[data-faction="ussr"] {
-      --accent: #D9382E;
-      --accent-soft: rgba(217, 56, 46, 0.18);
-      --accent-glow: rgba(217, 56, 46, 0.28);
-      --accent-secondary-glow: rgba(168, 32, 24, 0.18);
+      --accent: #DA291C;
+      --accent-soft: rgba(218, 41, 28, 0.22);
+      --accent-glow: rgba(218, 41, 28, 0.36);
+      --accent-secondary-glow: rgba(255, 199, 44, 0.2);
       --accent-text: #FFFFFF;
     }
+    /* Germany: Bundeswehr Slate/Iron + Gold Ochre */
     .app-shell[data-faction="germany"] {
-      --accent: #D4A373;
-      --accent-soft: rgba(212, 163, 115, 0.2);
-      --accent-glow: rgba(142, 154, 175, 0.28);
-      --accent-secondary-glow: rgba(212, 163, 115, 0.18);
-      --accent-text: #18130D;
+      --accent: #FFCE00;
+      --accent-soft: rgba(255, 206, 0, 0.18);
+      --accent-glow: rgba(221, 0, 0, 0.24);
+      --accent-secondary-glow: rgba(255, 206, 0, 0.22);
+      --accent-text: #161408;
     }
+    /* China: Imperial Vermilion Red + Star Yellow */
     .app-shell[data-faction="china"] {
-      --accent: #E04F3E;
-      --accent-soft: rgba(224, 79, 62, 0.18);
-      --accent-glow: rgba(224, 79, 62, 0.28);
-      --accent-secondary-glow: rgba(0, 168, 120, 0.16);
+      --accent: #EE1C25;
+      --accent-soft: rgba(238, 28, 37, 0.2);
+      --accent-glow: rgba(238, 28, 37, 0.34);
+      --accent-secondary-glow: rgba(255, 255, 0, 0.18);
       --accent-text: #FFFFFF;
     }
+    /* Sweden: Authentic Nordic Blue + Bright Sun Yellow */
     .app-shell[data-faction="sweden"] {
-      --accent: #0077B6;
-      --accent-soft: rgba(0, 119, 182, 0.18);
-      --accent-glow: rgba(0, 119, 182, 0.28);
-      --accent-secondary-glow: rgba(255, 214, 10, 0.16);
-      --accent-text: #FFFFFF;
+      --accent: #FECC02;
+      --accent-soft: rgba(254, 204, 2, 0.18);
+      --accent-glow: rgba(0, 106, 167, 0.4);
+      --accent-secondary-glow: rgba(254, 204, 2, 0.22);
+      --accent-text: #061826;
     }
+    /* Israel: Star of David Azure Blue + Pure White glow */
     .app-shell[data-faction="israel"] {
-      --accent: #3B82F6;
-      --accent-soft: rgba(59, 130, 246, 0.18);
-      --accent-glow: rgba(59, 130, 246, 0.28);
-      --accent-secondary-glow: rgba(30, 58, 138, 0.2);
+      --accent: #005EB8;
+      --accent-soft: rgba(0, 94, 184, 0.22);
+      --accent-glow: rgba(0, 94, 184, 0.36);
+      --accent-secondary-glow: rgba(255, 255, 255, 0.16);
       --accent-text: #FFFFFF;
     }
+    /* UK: Royal Navy Blue + Union Jack Scarlet */
     .app-shell[data-faction="uk"] {
-      --accent: #2A9D8F;
-      --accent-soft: rgba(42, 157, 143, 0.18);
-      --accent-glow: rgba(42, 157, 143, 0.28);
-      --accent-secondary-glow: rgba(38, 70, 83, 0.2);
+      --accent: #0160A8;
+      --accent-soft: rgba(1, 96, 168, 0.24);
+      --accent-glow: rgba(1, 33, 105, 0.42);
+      --accent-secondary-glow: rgba(200, 16, 46, 0.24);
+      --accent-text: #FFFFFF;
+    }
+    /* Japan: Hinomaru Crimson Sun + Pure Crisp White */
+    .app-shell[data-faction="japan"] {
+      --accent: #BC002D;
+      --accent-soft: rgba(188, 0, 45, 0.2);
+      --accent-glow: rgba(188, 0, 45, 0.34);
+      --accent-secondary-glow: rgba(255, 255, 255, 0.18);
       --accent-text: #FFFFFF;
     }
 
@@ -319,9 +334,10 @@
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(ellipse 85% 42% at 50% -4%, var(--accent-glow) 0%, transparent 72%),
-        radial-gradient(ellipse 65% 32% at 88% 20%, var(--accent-secondary-glow) 0%, transparent 72%);
-      transition: background 0.45s ease;
+        radial-gradient(ellipse 85% 44% at 50% -4%, var(--accent-glow) 0%, transparent 72%),
+        radial-gradient(ellipse 68% 36% at 88% 20%, var(--accent-secondary-glow) 0%, transparent 72%);
+      transition: background 0.65s var(--smooth);
+      will-change: background;
     }
 
     /* Navigation Header */
@@ -354,6 +370,7 @@
       margin: 0;
       line-height: 1.1;
       color: var(--text-primary);
+      transition: color 0.35s var(--smooth);
     }
 
     .nav-subtitle {
@@ -362,6 +379,7 @@
       font-weight: 500;
       color: var(--text-secondary);
       margin: 0;
+      transition: color 0.35s var(--smooth);
     }
 
     .settings-icon-btn {
@@ -377,12 +395,12 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: var(--card-shadow);
-      transition: transform 0.16s var(--spring), background 0.2s ease;
+      transition: transform 0.28s var(--spring), background 0.25s var(--smooth), border-color 0.25s var(--smooth);
       flex-shrink: 0;
     }
 
     .settings-icon-btn:active {
-      transform: scale(0.92);
+      transform: scale(0.9) rotate(24deg);
       background: var(--surface-pressed);
     }
 
@@ -391,6 +409,7 @@
       position: relative;
       display: grid;
       grid-template-columns: 1fr 1fr;
+      width: 100%;
       background: var(--seg-bg);
       backdrop-filter: blur(20px) saturate(180%);
       -webkit-backdrop-filter: blur(20px) saturate(180%);
@@ -399,6 +418,7 @@
       direction: ltr;
       unicode-bidi: isolate;
       border: 0.5px solid var(--hairline);
+      overflow: hidden;
     }
 
     .segment-indicator {
@@ -412,7 +432,8 @@
       box-shadow:
         0 3px 10px rgba(0, 0, 0, 0.22),
         0 0.5px 0 rgba(255, 255, 255, 0.2) inset;
-      transition: transform 0.36s var(--spring);
+      transition: transform 0.44s var(--spring);
+      will-change: transform;
       z-index: 1;
     }
 
@@ -437,47 +458,49 @@
       padding: 8px 12px;
       border-radius: 9.5px;
       cursor: pointer;
-      transition: color 0.25s ease, transform 0.15s var(--spring);
+      transition: color 0.3s var(--smooth), transform 0.22s var(--spring);
     }
 
     .segment-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
     }
 
     .segment-btn.active {
       color: var(--seg-text-active);
     }
 
-    /* Main Scrollable Content (22px breathing room) */
+    /* Main Scrollable Content */
     .content {
       position: relative;
       z-index: 10;
       flex: 1;
       overflow-y: auto;
-      padding: 0 18px 30px;
+      overflow-x: hidden;
+      padding: 4px 18px 30px;
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 20px;
       scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
 
     .content::-webkit-scrollbar {
       display: none;
     }
 
-    /* Sticky Hero Result Card */
+    /* Fixed/Clean Hero Result Wrapper */
     .hero-sticky-wrap {
-      position: sticky;
-      top: 0;
+      position: relative;
       z-index: 20;
-      padding-top: 8px;
-      padding-bottom: 10px;
-      margin: 0 -2px;
-      background: var(--hero-sticky-fade);
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background: transparent;
     }
 
     .hero-card {
       position: relative;
+      width: 100%;
       background: var(--surface-glass);
       backdrop-filter: blur(24px) saturate(180%);
       -webkit-backdrop-filter: blur(24px) saturate(180%);
@@ -486,6 +509,7 @@
       padding: 18px;
       box-shadow: var(--hero-shadow);
       overflow: hidden;
+      transition: background-color 0.4s var(--smooth), border-color 0.4s var(--smooth);
     }
 
     .hero-card::before {
@@ -495,7 +519,7 @@
       height: 150px;
       background: radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 72%);
       pointer-events: none;
-      transition: background 0.35s ease;
+      transition: background 0.55s var(--smooth);
     }
 
     .hero-top-bar {
@@ -523,7 +547,7 @@
       border-radius: 50%;
       background: var(--accent);
       box-shadow: 0 0 10px var(--accent);
-      transition: background 0.35s ease, box-shadow 0.35s ease;
+      transition: background 0.45s var(--smooth), box-shadow 0.45s var(--smooth);
       flex-shrink: 0;
     }
 
@@ -542,11 +566,11 @@
       align-items: center;
       gap: 5px;
       cursor: pointer;
-      transition: background 0.2s ease, transform 0.16s var(--spring);
+      transition: background 0.25s var(--smooth), transform 0.22s var(--spring);
     }
 
     .copy-btn:active {
-      transform: scale(0.94);
+      transform: scale(0.92);
     }
 
     /* True Vertical Odometer / Slot-Machine Digit Roll */
@@ -579,7 +603,7 @@
       display: flex;
       flex-direction: column;
       transform: translateY(0%);
-      transition: transform 0.55s var(--spring);
+      transition: transform 0.65s var(--spring);
       will-change: transform;
     }
 
@@ -623,6 +647,7 @@
       color: var(--text-secondary);
       direction: ltr;
       unicode-bidi: isolate;
+      transition: background 0.35s var(--smooth), color 0.35s var(--smooth);
     }
 
     /* Grouped Inset Sections */
@@ -630,6 +655,7 @@
       display: flex;
       flex-direction: column;
       gap: 9px;
+      width: 100%;
     }
 
     .section-header {
@@ -658,12 +684,14 @@
 
     /* iOS 18 Inset Card */
     .card {
+      width: 100%;
       background: var(--surface);
       border: 0.5px solid var(--hairline);
       border-radius: var(--radius-card);
       padding: 15px;
       box-shadow: var(--card-shadow);
-      transition: background-color 0.3s ease, border-color 0.3s ease;
+      overflow: hidden;
+      transition: background-color 0.4s var(--smooth), border-color 0.4s var(--smooth);
     }
 
     /* Score Input */
@@ -676,7 +704,7 @@
       border: 0.5px solid var(--hairline-strong);
       border-radius: var(--radius-md);
       padding: 4px 14px;
-      transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.3s ease;
+      transition: border-color 0.3s var(--smooth), box-shadow 0.3s var(--smooth), background-color 0.4s var(--smooth);
     }
 
     .input-row:focus-within {
@@ -716,11 +744,11 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.18s ease, transform 0.14s var(--spring);
+      transition: background 0.22s var(--smooth), transform 0.22s var(--spring);
     }
 
     .clear-btn:active {
-      transform: scale(0.9);
+      transform: scale(0.88);
     }
 
     /* Quick Preset Pills */
@@ -750,11 +778,15 @@
       padding: 8px 6px;
       border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: all 0.2s var(--spring);
+      transition:
+        background 0.28s var(--smooth),
+        border-color 0.28s var(--smooth),
+        color 0.28s var(--smooth),
+        transform 0.24s var(--spring);
     }
 
     .preset-pill:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
 
     .preset-pill.active {
@@ -788,15 +820,15 @@
       justify-content: center;
       gap: 2px;
       transition:
-        background 0.24s ease,
-        border-color 0.24s ease,
-        color 0.24s ease,
-        transform 0.16s var(--spring),
-        box-shadow 0.24s ease;
+        background 0.34s var(--smooth),
+        border-color 0.34s var(--smooth),
+        color 0.3s var(--smooth),
+        transform 0.26s var(--spring),
+        box-shadow 0.34s var(--smooth);
     }
 
     .chip-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
     }
 
     .chip-main {
@@ -807,9 +839,9 @@
 
     .chip-btn.active {
       background: var(--accent);
-      border-color: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.24);
       color: var(--accent-text);
-      box-shadow: 0 8px 20px var(--accent-glow);
+      box-shadow: 0 8px 22px var(--accent-glow);
     }
 
     /* Game Mode Columns (Ground / Air) */
@@ -829,7 +861,7 @@
       display: flex;
       flex-direction: column;
       gap: 9px;
-      transition: background-color 0.3s ease;
+      transition: background-color 0.4s var(--smooth);
     }
 
     .mode-col-header {
@@ -867,11 +899,12 @@
       inset: 0;
       z-index: 45;
       background: var(--sheet-backdrop);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.28s ease;
+      transition: opacity 0.36s var(--smooth);
+      will-change: opacity;
     }
 
     .sheet-backdrop.open {
@@ -891,13 +924,14 @@
       border-top: 0.5px solid var(--hairline-strong);
       border-radius: 28px 28px 0 0;
       padding: 10px 18px max(env(safe-area-inset-bottom, 0px), 26px);
-      max-height: 84%;
+      max-height: 88%;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 20px;
-      transform: translateY(105%);
-      transition: transform 0.38s var(--spring);
+      transform: translateY(106%);
+      transition: transform 0.46s var(--spring);
+      will-change: transform;
       scrollbar-width: none;
     }
 
@@ -943,11 +977,11 @@
       padding: 7px 15px;
       border-radius: 999px;
       cursor: pointer;
-      transition: transform 0.14s var(--spring);
+      transition: transform 0.22s var(--spring), background 0.3s var(--smooth), color 0.3s var(--smooth);
     }
 
     .sheet-done-btn:active {
-      transform: scale(0.94);
+      transform: scale(0.92);
     }
 
     .faction-grid {
@@ -971,11 +1005,11 @@
       align-items: center;
       gap: 9px;
       cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease, transform 0.14s var(--spring);
+      transition: border-color 0.28s var(--smooth), background 0.28s var(--smooth), transform 0.22s var(--spring);
     }
 
     .faction-chip:active {
-      transform: scale(0.96);
+      transform: scale(0.94);
     }
 
     .faction-chip.active {
@@ -984,11 +1018,25 @@
     }
 
     .faction-dot {
-      width: 12px;
-      height: 12px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       flex-shrink: 0;
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25) inset;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28) inset, 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    /* About Box inside Settings */
+    .about-card-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.85;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .about-card-text strong {
+      color: var(--text-primary);
+      font-weight: 700;
     }
 
     /* Floating iOS Pill Toast */
@@ -1014,7 +1062,8 @@
       opacity: 0;
       pointer-events: none;
       z-index: 60;
-      transition: all 0.3s var(--spring);
+      transition: all 0.38s var(--spring);
+      will-change: transform, opacity;
     }
 
     .toast.show {
@@ -1082,7 +1131,7 @@
 
         <!-- Main Scrollable Content -->
         <div class="content">
-          <!-- Sticky Hero Result Card -->
+          <!-- Hero Result Card -->
           <div class="hero-sticky-wrap">
             <section class="hero-card" aria-live="polite">
               <div class="hero-top-bar">
@@ -1099,7 +1148,7 @@
                 </button>
               </div>
 
-              <!-- Vertical Odometer Digit Roller (Result ONLY) -->
+              <!-- Vertical Odometer Digit Roller -->
               <div class="odometer-row" id="odometerDisplay" aria-label="Calculated Result"></div>
 
               <div class="hero-meta-row">
@@ -1250,6 +1299,20 @@
               </div>
             </div>
           </section>
+
+          <!-- About App -->
+          <section class="section-group">
+            <div class="section-header">
+              <span class="section-title" id="aboutLabel">درباره برنامه</span>
+              <span class="section-title-en ltr-iso">About</span>
+            </div>
+            <div class="card">
+              <p class="about-card-text" id="aboutText" dir="rtl">
+                این برنامه برای محاسبه سریع و دقیق امتیاز ایونت‌های بازی طراحی شده است.<br />
+                ساخته شده توسط <strong class="ltr-iso">Parthius</strong> برای کامیونیتی وارتاندر ایران
+              </p>
+            </div>
+          </section>
         </aside>
 
         <!-- Desktop Bottom Home Indicator -->
@@ -1264,17 +1327,18 @@
     (function () {
       const STAGE_PRESETS = [35000, 40000, 45000];
       const MATCH_PRESETS = [1000, 1200, 2000, 3000];
-      const STORAGE_KEY = "wt_calc_prefs_v1";
+      const STORAGE_KEY = "wt_calc_prefs_v2";
 
       const FACTIONS = [
         { id: "default", dot: "linear-gradient(135deg, #0A84FF, #30D158)", fa: "پیش‌فرض", en: "Default" },
-        { id: "usa", dot: "#C9A227", fa: "آمریکا", en: "USA" },
-        { id: "ussr", dot: "#D9382E", fa: "شوروی", en: "USSR" },
-        { id: "germany", dot: "linear-gradient(135deg, #8E9AAF, #D4A373)", fa: "آلمان", en: "Germany" },
-        { id: "china", dot: "#E04F3E", fa: "چین", en: "China" },
-        { id: "sweden", dot: "#0077B6", fa: "سوئد", en: "Sweden" },
-        { id: "israel", dot: "#3B82F6", fa: "اسرائیل", en: "Israel" },
-        { id: "uk", dot: "#2A9D8F", fa: "بریتانیا", en: "UK" }
+        { id: "usa", dot: "linear-gradient(135deg, #3C3B6E 0%, #3C3B6E 45%, #B22234 55%, #FFFFFF 100%)", fa: "آمریکا", en: "USA" },
+        { id: "ussr", dot: "linear-gradient(135deg, #DA291C 0%, #B81B10 65%, #FFC72C 100%)", fa: "شوروی", en: "USSR" },
+        { id: "germany", dot: "linear-gradient(180deg, #111111 0%, #DD0000 50%, #FFCE00 100%)", fa: "آلمان", en: "Germany" },
+        { id: "china", dot: "linear-gradient(135deg, #EE1C25 0%, #C8101A 65%, #FFFF00 100%)", fa: "چین", en: "China" },
+        { id: "sweden", dot: "linear-gradient(135deg, #006AA7 0%, #006AA7 55%, #FECC02 55%, #FECC02 100%)", fa: "سوئد", en: "Sweden" },
+        { id: "israel", dot: "linear-gradient(180deg, #005EB8 0%, #FFFFFF 50%, #005EB8 100%)", fa: "اسرائیل", en: "Israel" },
+        { id: "uk", dot: "linear-gradient(135deg, #012169 0%, #FFFFFF 50%, #C8102E 100%)", fa: "بریتانیا", en: "UK" },
+        { id: "japan", dot: "radial-gradient(circle, #BC002D 0%, #BC002D 45%, #FFFFFF 48%, #FFFFFF 100%)", fa: "ژاپن", en: "Japan" }
       ];
 
       const I18N = {
@@ -1295,7 +1359,8 @@
           dark: "شب",
           light: "روز",
           faction: "تم فکشن",
-          language: "زبان"
+          language: "زبان",
+          about: "درباره برنامه"
         },
         en: {
           stageSubtitle: "Stage Score Calculator",
@@ -1314,7 +1379,8 @@
           dark: "Dark",
           light: "Light",
           faction: "Faction Theme",
-          language: "Language"
+          language: "Language",
+          about: "درباره برنامه"
         }
       };
 
@@ -1383,6 +1449,7 @@
       const appearanceLabel = document.getElementById("appearanceLabel");
       const factionLabel = document.getElementById("factionLabel");
       const langLabel = document.getElementById("langLabel");
+      const aboutLabel = document.getElementById("aboutLabel");
       const themeSegment = document.getElementById("themeSegment");
       const themeDarkBtn = document.getElementById("themeDarkBtn");
       const themeLightBtn = document.getElementById("themeLightBtn");
@@ -1391,7 +1458,6 @@
 
       let toastTimer = null;
 
-      // Update Live Clock in Desktop Status Bar
       function updateClock() {
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, "0");
@@ -1426,6 +1492,7 @@
         themeLightBtn.textContent = t.light;
         factionLabel.textContent = t.faction;
         langLabel.textContent = t.language;
+        if (aboutLabel) aboutLabel.textContent = t.about;
 
         themeSegment.dataset.active = state.theme;
         themeSegment.querySelectorAll(".segment-btn").forEach((b) => {
@@ -1516,7 +1583,6 @@
         });
       }
 
-      // Vertical Slot-Machine Odometer Animation
       function renderOdometer(formattedStr, instant) {
         if (formattedStr === state.lastFormatted && !instant) return;
         const chars = formattedStr.split("");
