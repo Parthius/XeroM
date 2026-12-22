@@ -38,6 +38,17 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Set app name to XeroM
+        run: |
+          STRINGS_FILE="android/app/src/main/res/values/strings.xml"
+          if [ -f "$STRINGS_FILE" ]; then
+            sed -i 's|<string name="app_name">.*</string>|<string name="app_name">XeroM</string>|g' "$STRINGS_FILE"
+            sed -i 's|<string name="title_activity_main">.*</string>|<string name="title_activity_main">XeroM</string>|g' "$STRINGS_FILE"
+          fi
+          if [ -f "capacitor.config.json" ]; then
+            sed -i 's/"appName"[[:space:]]*:[[:space:]]*"[^"]*"/"appName": "XeroM"/g' capacitor.config.json
+          fi
+
       - name: Generate Android launcher icons from www/icon.png
         run: |
           if [ -f "www/icon.png" ]; then
@@ -53,10 +64,26 @@ jobs:
               sz=${sizes[$dir]}
               target="android/app/src/main/res/$dir"
               mkdir -p "$target"
-              magick "www/icon.png" -resize ${sz}x${sz}! "$target/ic_launcher.png" 2>/dev/null || convert "www/icon.png" -resize ${sz}x${sz}! "$target/ic_launcher.png"
-              magick "www/icon.png" -resize ${sz}x${sz}! "$target/ic_launcher_round.png" 2>/dev/null || convert "www/icon.png" -resize ${sz}x${sz}! "$target/ic_launcher_round.png"
-              magick "www/icon.png" -resize ${sz}x${sz}! "$target/ic_launcher_foreground.png" 2>/dev/null || convert "www/icon.png" -resize ${sz}x${sz}! "$target/ic_launcher_foreground.png"
+              convert "www/icon.png" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "$target/ic_launcher.png"
+              convert "www/icon.png" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "$target/ic_launcher_round.png"
+              convert "www/icon.png" -gravity center -crop 1:1 +repage -resize ${sz}x${sz}! "$target/ic_launcher_foreground.png"
             done
+            mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+            cat << 'EOF' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>
+EOF
+            cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+            COLORS_FILE="android/app/src/main/res/values/ic_launcher_background.xml"
+            cat << 'EOF' > "$COLORS_FILE"
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#000000</color>
+</resources>
+EOF
           fi
 
       - name: Build Debug APK
@@ -64,41 +91,6 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-
-      - name: Sign Release APK (if secrets exist)
-        id: sign_release
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > android/app/release-key.keystore
-            BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
-            ./android/gradlew -p android assembleRelease --no-daemon
-            UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
-            ALIGNED_APK="android/app/build/outputs/apk/release/app-release-aligned.apk"
-            SIGNED_APK="android/app/build/outputs/apk/release/app-release-signed.apk"
-            if [ -f "$UNSIGNED_APK" ]; then
-              "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED_APK" "$ALIGNED_APK"
-              "$BUILD_TOOLS/apksigner" sign \
-                --ks android/app/release-key.keystore \
-                --ks-pass "pass:$KEYSTORE_PASSWORD" \
-                --ks-key-alias "$KEY_ALIAS" \
-                --key-pass "pass:$KEY_PASSWORD" \
-                --out "$SIGNED_APK" \
-                "$ALIGNED_APK"
-              sha256sum "$SIGNED_APK" > android/app/build/outputs/apk/release/app-release-signed.apk.sha256
-              echo "signed=true" >> "$GITHUB_OUTPUT"
-            else
-              echo "signed=false" >> "$GITHUB_OUTPUT"
-            fi
-            rm -f android/app/release-key.keystore
-          else
-            echo "Keystore secrets not set; skipping release signing."
-            echo "signed=false" >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Generate Debug SHA-256
         run: |
@@ -112,14 +104,4 @@ jobs:
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/apk/debug/app-debug.apk.sha256
-          if-no-files-found: ignore
-
-      - name: Upload Signed Release APK artifact
-        uses: actions/upload-artifact@v4
-        if: always() && steps.sign_release.outputs.signed == 'true'
-        with:
-          name: wt-event-calc-release-signed-apk
-          path: |
-            android/app/build/outputs/apk/release/app-release-signed.apk
-            android/app/build/outputs/apk/release/app-release-signed.apk.sha256
           if-no-files-found: ignore
