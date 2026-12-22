@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>War Thunder Event Calculator — iOS 18</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #1C1C1E;
+      --surface-glass: rgba(28, 28, 30, 0.82);
+      --surface-elevated: rgba(44, 44, 46, 0.88);
+      --surface-pressed: rgba(58, 58, 60, 0.95);
+      --input-bg: rgba(0, 0, 0, 0.44);
+      --mode-col-bg: rgba(0, 0, 0, 0.28);
+      --seg-bg: rgba(118, 118, 128, 0.24);
+      --seg-indicator-bg: linear-gradient(180deg, rgba(114, 114, 120, 0.96) 0%, rgba(88, 88, 94, 0.96) 100%);
+      --seg-text: rgba(235, 235, 245, 0.68);
+      --seg-text-active: #FFFFFF;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(235, 235, 245, 0.62);
+      --text-tertiary: rgba(235, 235, 245, 0.38);
+      --hero-sticky-fade: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.72) 72%, rgba(0, 0, 0, 0) 100%);
+      --sheet-bg: rgba(28, 28, 30, 0.94);
+      --sheet-backdrop: rgba(0, 0, 0, 0.56);
+      --copy-btn-bg: rgba(255, 255, 255, 0.08);
+      --copy-btn-border: rgba(255, 255, 255, 0.14);
+      --copy-btn-text: rgba(255, 255, 255, 0.92);
+      --meta-pill-bg: rgba(255, 255, 255, 0.06);
+      --odo-sep-color: rgba(255, 255, 255, 0.68);
+      --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+      --hero-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.1) inset;
+      --home-indicator-bg: rgba(255, 255, 255, 0.85);
+      --toast-bg: rgba(38, 38, 42, 0.94);
+      --toast-border: rgba(255, 255, 255, 0.16);
+
+      /* Dynamic iOS 18 System Accent */
+      --accent: #0A84FF;
+      --accent-soft: rgba(10, 132, 255, 0.18);
+      --accent-glow: rgba(10, 132, 255, 0.28);
+      --accent-secondary-glow: rgba(94, 92, 230, 0.18);
+      --accent-text: #FFFFFF;
+
+      --radius-card: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-fa: "Vazirmatn", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --font-en: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Vazirmatn", system-ui, sans-serif;
+    }
+
+    /* Authentic iOS 18 Light Palette */
+    .app-shell[data-theme="light"] {
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --surface-glass: rgba(255, 255, 255, 0.84);
+      --surface-elevated: #F2F2F7;
+      --surface-pressed: #E5E5EA;
+      --input-bg: #F2F2F7;
+      --mode-col-bg: #F7F7FA;
+      --seg-bg: rgba(118, 118, 128, 0.12);
+      --seg-indicator-bg: #FFFFFF;
+      --seg-text: rgba(60, 60, 67, 0.72);
+      --seg-text-active: #000000;
+      --hairline: rgba(60, 60, 67, 0.1);
+      --hairline-strong: rgba(60, 60, 67, 0.14);
+      --text-primary: #000000;
+      --text-secondary: rgba(60, 60, 67, 0.68);
+      --text-tertiary: rgba(60, 60, 67, 0.42);
+      --hero-sticky-fade: linear-gradient(180deg, rgba(242, 242, 247, 0.94) 0%, rgba(242, 242, 247, 0.74) 72%, rgba(242, 242, 247, 0) 100%);
+      --sheet-bg: rgba(242, 242, 247, 0.95);
+      --sheet-backdrop: rgba(0, 0, 0, 0.34);
+      --copy-btn-bg: rgba(0, 0, 0, 0.05);
+      --copy-btn-border: rgba(60, 60, 67, 0.12);
+      --copy-btn-text: rgba(0, 0, 0, 0.84);
+      --meta-pill-bg: rgba(0, 0, 0, 0.045);
+      --odo-sep-color: rgba(0, 0, 0, 0.42);
+      --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+      --hero-shadow: 0 12px 30px rgba(0, 0, 0, 0.08), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      --home-indicator-bg: rgba(0, 0, 0, 0.78);
+      --toast-bg: rgba(28, 28, 30, 0.92);
+      --toast-border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #050507;
+      color: var(--text-primary);
+      font-family: var(--font-fa);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    .ltr-iso {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-en);
+    }
+
+    /* Desktop iPhone 16 Pro Titanium Bezel Wrapper */
+    .viewport-wrapper {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .iphone-bezel {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .desktop-status-bar,
+    .home-indicator-wrap {
+      display: none;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        background:
+          radial-gradient(circle at 20% 20%, rgba(10, 132, 255, 0.14), transparent 42%),
+          radial-gradient(circle at 80% 80%, rgba(48, 209, 88, 0.1), transparent 45%),
+          #09090D;
+      }
+
+      .viewport-wrapper {
+        padding: 28px 16px;
+      }
+
+      .iphone-bezel {
+        width: 404px;
+        min-height: 820px;
+        max-height: 850px;
+        padding: 11px;
+        border-radius: 56px;
+        background: linear-gradient(145deg, #3A3A3F 0%, #1C1C1F 42%, #2B2B30 76%, #141416 100%);
+        box-shadow:
+          0 34px 80px rgba(0, 0, 0, 0.72),
+          0 0 0 1px rgba(255, 255, 255, 0.16) inset,
+          0 0 0 3px #0A0A0C inset;
+      }
+
+      .app-shell {
+        border-radius: 45px !important;
+        min-height: 100% !important;
+        height: 798px !important;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+      }
+
+      .desktop-status-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 26px 8px;
+        position: relative;
+        z-index: 40;
+        flex-shrink: 0;
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
+
+      .status-time {
+        font-family: var(--font-en);
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.2px;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+        width: 54px;
+        transition: color 0.3s ease;
+      }
+
+      .dynamic-island {
+        width: 118px;
+        height: 32px;
+        border-radius: 999px;
+        background: #000000;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 10px;
+      }
+
+      .island-camera {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #23304A, #0A0D14 70%);
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+      }
+
+      .status-icons {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 66px;
+        justify-content: flex-end;
+        color: var(--text-primary);
+        transition: color 0.3s ease;
+      }
+
+      .home-indicator-wrap {
+        display: flex;
+        justify-content: center;
+        padding: 8px 0 10px;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 30;
+      }
+
+      .home-indicator {
+        width: 134px;
+        height: 5px;
+        border-radius: 999px;
+        background: var(--home-indicator-bg);
+        transition: background 0.3s ease;
+      }
+    }
+
+    /* Main App Container */
+    .app-shell {
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 16px);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Default iOS Match Green */
+    .app-shell[data-tab="match"][data-faction="default"] {
+      --accent: #30D158;
+      --accent-soft: rgba(48, 209, 88, 0.18);
+      --accent-glow: rgba(48, 209, 88, 0.28);
+      --accent-secondary-glow: rgba(48, 209, 176, 0.16);
+      --accent-text: #04150A;
+    }
+
+    /* 8 Faction Themes */
+    .app-shell[data-faction="usa"] {
+      --accent: #C9A227;
+      --accent-soft: rgba(201, 162, 39, 0.18);
+      --accent-glow: rgba(201, 162, 39, 0.28);
+      --accent-secondary-glow: rgba(114, 130, 68, 0.18);
+      --accent-text: #1A1402;
+    }
+    .app-shell[data-faction="ussr"] {
+      --accent: #D9382E;
+      --accent-soft: rgba(217, 56, 46, 0.18);
+      --accent-glow: rgba(217, 56, 46, 0.28);
+      --accent-secondary-glow: rgba(168, 32, 24, 0.18);
+      --accent-text: #FFFFFF;
+    }
+    .app-shell[data-faction="germany"] {
+      --accent: #D4A373;
+      --accent-soft: rgba(212, 163, 115, 0.2);
+      --accent-glow: rgba(142, 154, 175, 0.28);
+      --accent-secondary-glow: rgba(212, 163, 115, 0.18);
+      --accent-text: #18130D;
+    }
+    .app-shell[data-faction="china"] {
+      --accent: #E04F3E;
+      --accent-soft: rgba(224, 79, 62, 0.18);
+      --accent-glow: rgba(224, 79, 62, 0.28);
+      --accent-secondary-glow: rgba(0, 168, 120, 0.16);
+      --accent-text: #FFFFFF;
+    }
+    .app-shell[data-faction="sweden"] {
+      --accent: #0077B6;
+      --accent-soft: rgba(0, 119, 182, 0.18);
+      --accent-glow: rgba(0, 119, 182, 0.28);
+      --accent-secondary-glow: rgba(255, 214, 10, 0.16);
+      --accent-text: #FFFFFF;
+    }
+    .app-shell[data-faction="israel"] {
+      --accent: #3B82F6;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --accent-glow: rgba(59, 130, 246, 0.28);
+      --accent-secondary-glow: rgba(30, 58, 138, 0.2);
+      --accent-text: #FFFFFF;
+    }
+    .app-shell[data-faction="uk"] {
+      --accent: #2A9D8F;
+      --accent-soft: rgba(42, 157, 143, 0.18);
+      --accent-glow: rgba(42, 157, 143, 0.28);
+      --accent-secondary-glow: rgba(38, 70, 83, 0.2);
+      --accent-text: #FFFFFF;
+    }
+
+    /* Ambient Glow */
+    .ambient-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 85% 42% at 50% -4%, var(--accent-glow) 0%, transparent 72%),
+        radial-gradient(ellipse 65% 32% at 88% 20%, var(--accent-secondary-glow) 0%, transparent 72%);
+      transition: background 0.45s ease;
+    }
+
+    /* Navigation Header */
+    .nav-header {
+      position: relative;
+      z-index: 30;
+      padding: 12px 18px 14px;
+      flex-shrink: 0;
+    }
+
+    .nav-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .nav-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-title {
+      font-family: var(--font-en);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      margin: 0;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .nav-subtitle {
+      font-family: var(--font-fa);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .settings-icon-btn {
+      appearance: none;
+      border: 0.5px solid var(--hairline-strong);
+      background: var(--surface);
+      color: var(--text-primary);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.16s var(--spring), background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .settings-icon-btn:active {
+      transform: scale(0.92);
+      background: var(--surface-pressed);
+    }
+
+    /* Native iOS 18 Segmented Control (Strictly LTR) */
+    .segmented-control {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--seg-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      padding: 3px;
+      border-radius: 12px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      border: 0.5px solid var(--hairline);
+    }
+
+    .segment-indicator {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      background: var(--seg-indicator-bg);
+      border-radius: 9.5px;
+      box-shadow:
+        0 3px 10px rgba(0, 0, 0, 0.22),
+        0 0.5px 0 rgba(255, 255, 255, 0.2) inset;
+      transition: transform 0.36s var(--spring);
+      z-index: 1;
+    }
+
+    .segmented-control[data-active="match"] .segment-indicator,
+    .segmented-control[data-active="light"] .segment-indicator,
+    .segmented-control[data-active="en"] .segment-indicator {
+      transform: translateX(100%);
+    }
+
+    .segment-btn {
+      position: relative;
+      z-index: 2;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--seg-text);
+      font-family: var(--font-en);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.1px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: 9.5px;
+      cursor: pointer;
+      transition: color 0.25s ease, transform 0.15s var(--spring);
+    }
+
+    .segment-btn:active {
+      transform: scale(0.96);
+    }
+
+    .segment-btn.active {
+      color: var(--seg-text-active);
+    }
+
+    /* Main Scrollable Content (22px breathing room) */
+    .content {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 18px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      scrollbar-width: none;
+    }
+
+    .content::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Sticky Hero Result Card */
+    .hero-sticky-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding-top: 8px;
+      padding-bottom: 10px;
+      margin: 0 -2px;
+      background: var(--hero-sticky-fade);
+    }
+
+    .hero-card {
+      position: relative;
+      background: var(--surface-glass);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 0.5px solid var(--hairline-strong);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--hero-shadow);
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: -60% -15% auto -15%;
+      height: 150px;
+      background: radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 72%);
+      pointer-events: none;
+      transition: background 0.35s ease;
+    }
+
+    .hero-top-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-fa);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+      flex-shrink: 0;
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 0.5px solid var(--copy-btn-border);
+      background: var(--copy-btn-bg);
+      color: var(--copy-btn-text);
+      font-family: var(--font-fa);
+      font-size: 12px;
+      font-weight: 600;
+      min-height: 30px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.16s var(--spring);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* True Vertical Odometer / Slot-Machine Digit Roll */
+    .odometer-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-en);
+      font-size: clamp(46px, 12.5vw, 56px);
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      line-height: 1.15em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      min-height: 1.15em;
+    }
+
+    .odo-digit-window {
+      display: inline-block;
+      height: 1.15em;
+      overflow: hidden;
+      position: relative;
+      vertical-align: top;
+    }
+
+    .odo-digit-strip {
+      display: flex;
+      flex-direction: column;
+      transform: translateY(0%);
+      transition: transform 0.55s var(--spring);
+      will-change: transform;
+    }
+
+    .odo-digit-strip span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 1.15em;
+      line-height: 1.15em;
+      min-width: 0.62em;
+    }
+
+    .odo-sep {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 1.15em;
+      line-height: 1.15em;
+      padding: 0 1px;
+      color: var(--odo-sep-color);
+    }
+
+    .hero-meta-row {
+      position: relative;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--meta-pill-bg);
+      border: 0.5px solid var(--hairline);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    /* Grouped Inset Sections */
+    .section-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 6px;
+    }
+
+    .section-title {
+      font-family: var(--font-fa);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .section-title-en {
+      font-family: var(--font-en);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* iOS 18 Inset Card */
+    .card {
+      background: var(--surface);
+      border: 0.5px solid var(--hairline);
+      border-radius: var(--radius-card);
+      padding: 15px;
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* Score Input */
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 58px;
+      background: var(--input-bg);
+      border: 0.5px solid var(--hairline-strong);
+      border-radius: var(--radius-md);
+      padding: 4px 14px;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.3s ease;
+    }
+
+    .input-row:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .score-input {
+      flex: 1;
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: var(--font-en);
+      font-size: 28px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.6px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: left;
+      padding: 4px 0;
+      user-select: text;
+    }
+
+    .clear-btn {
+      appearance: none;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(142, 142, 147, 0.32);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s ease, transform 0.14s var(--spring);
+    }
+
+    .clear-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* Quick Preset Pills */
+    .presets-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-top: 12px;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .presets-row.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .preset-pill {
+      appearance: none;
+      border: 0.5px solid var(--hairline);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      font-family: var(--font-en);
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      min-height: 44px;
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s var(--spring);
+    }
+
+    .preset-pill:active {
+      transform: scale(0.95);
+    }
+
+    .preset-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    /* Rank Selector 2x2 Grid */
+    .rank-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: 0.5px solid var(--hairline);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-en);
+      border-radius: var(--radius-md);
+      min-height: 54px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition:
+        background 0.24s ease,
+        border-color 0.24s ease,
+        color 0.24s ease,
+        transform 0.16s var(--spring),
+        box-shadow 0.24s ease;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.96);
+    }
+
+    .chip-main {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.15px;
+    }
+
+    .chip-btn.active {
+      background: var(--accent);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: var(--accent-text);
+      box-shadow: 0 8px 20px var(--accent-glow);
+    }
+
+    /* Game Mode Columns (Ground / Air) */
+    .mode-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .mode-col {
+      background: var(--mode-col-bg);
+      border: 0.5px solid var(--hairline);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: background-color 0.3s ease;
+    }
+
+    .mode-col-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-en);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-secondary);
+      padding-bottom: 7px;
+      border-bottom: 0.5px solid var(--hairline);
+    }
+
+    .mode-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      flex-direction: row;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* iOS 18 Settings Bottom Sheet Modal */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      background: var(--sheet-backdrop);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .settings-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: var(--sheet-bg);
+      backdrop-filter: blur(32px) saturate(180%);
+      -webkit-backdrop-filter: blur(32px) saturate(180%);
+      border-top: 0.5px solid var(--hairline-strong);
+      border-radius: 28px 28px 0 0;
+      padding: 10px 18px max(env(safe-area-inset-bottom, 0px), 26px);
+      max-height: 84%;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      transform: translateY(105%);
+      transition: transform 0.38s var(--spring);
+      scrollbar-width: none;
+    }
+
+    .settings-sheet::-webkit-scrollbar {
+      display: none;
+    }
+
+    .settings-sheet.open {
+      transform: translateY(0%);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--text-tertiary);
+      margin: 0 auto 2px;
+      flex-shrink: 0;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sheet-done-btn {
+      appearance: none;
+      border: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.14s var(--spring);
+    }
+
+    .sheet-done-btn:active {
+      transform: scale(0.94);
+    }
+
+    .faction-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .faction-chip {
+      appearance: none;
+      border: 0.5px solid var(--hairline);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.14s var(--spring);
+    }
+
+    .faction-chip:active {
+      transform: scale(0.96);
+    }
+
+    .faction-chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .faction-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25) inset;
+    }
+
+    /* Floating iOS Pill Toast */
+    .toast {
+      position: absolute;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px) scale(0.92);
+      background: var(--toast-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 0.5px solid var(--toast-border);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: all 0.3s var(--spring);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport-wrapper">
+    <div class="iphone-bezel">
+      <main class="app-shell" id="appShell" data-tab="stage" data-theme="dark" data-faction="default">
+        <div class="ambient-bg" aria-hidden="true"></div>
+
+        <!-- iOS Floating Toast -->
+        <div class="toast" id="copyToast" role="status" aria-live="polite">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span id="toastText">کپی شد</span>
+        </div>
+
+        <!-- Desktop iOS 18 Status Bar & Dynamic Island -->
+        <div class="desktop-status-bar" aria-hidden="true">
+          <span class="status-time" id="statusTime">14:17</span>
+          <div class="dynamic-island">
+            <div class="island-camera"></div>
+          </div>
+          <div class="status-icons">
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor">
+              <rect x="0" y="7" width="3" height="5" rx="1"/>
+              <rect x="4.3" y="5" width="3" height="7" rx="1"/>
+              <rect x="8.6" y="2.5" width="3" height="9.5" rx="1"/>
+              <rect x="13" y="0" width="3" height="12" rx="1"/>
+            </svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
+              <rect x="0.75" y="0.75" width="20.5" height="10.5" rx="3" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
+              <rect x="2.5" y="2.5" width="16.5" height="7" rx="1.6" fill="currentColor"/>
+              <path d="M22.5 4.2V7.8C23.3 7.5 23.8 6.8 23.8 6C23.8 5.2 23.3 4.5 22.5 4.2Z" fill="currentColor" fill-opacity="0.5"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Navigation Header -->
+        <header class="nav-header">
+          <div class="nav-title-row">
+            <div class="nav-title-group">
+              <h1 class="nav-title ltr-iso" id="headerTitle">Stage</h1>
+              <p class="nav-subtitle" id="headerSubtitle">محاسبه امتیاز استیج</p>
+            </div>
+            <button type="button" class="settings-icon-btn" id="openSettingsBtn" aria-label="Settings">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="segmented-control" id="segmentedControl" data-active="stage" role="tablist" aria-label="Calculator Mode">
+            <div class="segment-indicator"></div>
+            <button type="button" class="segment-btn active" data-tab="stage" role="tab" aria-selected="true">Stage</button>
+            <button type="button" class="segment-btn" data-tab="match" role="tab" aria-selected="false">Match</button>
+          </div>
+        </header>
+
+        <!-- Main Scrollable Content -->
+        <div class="content">
+          <!-- Sticky Hero Result Card -->
+          <div class="hero-sticky-wrap">
+            <section class="hero-card" aria-live="polite">
+              <div class="hero-top-bar">
+                <div class="hero-label">
+                  <span class="status-dot"></span>
+                  <span id="resultLabel">امتیاز مورد نیاز</span>
+                </div>
+                <button type="button" class="copy-btn" id="copyBtn" aria-label="Copy Result">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2.5"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span id="copyBtnText">کپی</span>
+                </button>
+              </div>
+
+              <!-- Vertical Odometer Digit Roller (Result ONLY) -->
+              <div class="odometer-row" id="odometerDisplay" aria-label="Calculated Result"></div>
+
+              <div class="hero-meta-row">
+                <span class="hero-meta-pill" id="selectionSummary">Rank 5 • Ground SB</span>
+              </div>
+            </section>
+          </div>
+
+          <!-- Card 1: Score Input -->
+          <section class="section-group">
+            <div class="section-header">
+              <span class="section-title" id="inputLabel">مقدار هدف استیج</span>
+              <span class="section-title-en ltr-iso" id="inputLabelEn">Target Score</span>
+            </div>
+            <div class="card">
+              <div class="input-row">
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="scoreInput"
+                  class="score-input"
+                  value="40000"
+                  autocomplete="off"
+                  placeholder="0"
+                />
+                <button type="button" class="clear-btn" id="clearBtn" aria-label="Clear">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+              <div class="presets-row" id="presetsContainer"></div>
+            </div>
+          </section>
+
+          <!-- Card 2: Rank Selection -->
+          <section class="section-group">
+            <div class="section-header">
+              <span class="section-title" id="rankTitle">انتخاب رنک</span>
+              <span class="section-title-en ltr-iso">Rank</span>
+            </div>
+            <div class="card">
+              <div class="rank-grid" id="rankGrid">
+                <button type="button" class="chip-btn" data-rank="r34" data-mult="0.9" data-label="Rank 3-4">
+                  <span class="chip-main">Rank 3 - 4</span>
+                </button>
+                <button type="button" class="chip-btn active" data-rank="r5" data-mult="1.0" data-label="Rank 5">
+                  <span class="chip-main">Rank 5</span>
+                </button>
+                <button type="button" class="chip-btn" data-rank="r6" data-mult="1.1" data-label="Rank 6">
+                  <span class="chip-main">Rank 6</span>
+                </button>
+                <button type="button" class="chip-btn" data-rank="r789" data-mult="1.2" data-label="Rank 7-8-9">
+                  <span class="chip-main">Rank 7 - 8 - 9</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Card 3: Game Mode Selection -->
+          <section class="section-group">
+            <div class="section-header">
+              <span class="section-title" id="modeTitle">انتخاب گیم مود</span>
+              <span class="section-title-en ltr-iso">Game Mode</span>
+            </div>
+            <div class="card" id="modeCard">
+              <div class="mode-columns">
+                <div class="mode-col">
+                  <div class="mode-col-header">Ground</div>
+                  <div class="mode-stack">
+                    <button type="button" class="chip-btn mode-btn" data-mode="gab" data-mult="1.0" data-label="Ground AB">
+                      <span class="chip-main">AB</span>
+                    </button>
+                    <button type="button" class="chip-btn mode-btn" data-mode="grb" data-mult="1.33" data-label="Ground RB">
+                      <span class="chip-main">RB</span>
+                    </button>
+                    <button type="button" class="chip-btn mode-btn active" data-mode="gsb" data-mult="1.8" data-label="Ground SB">
+                      <span class="chip-main">SB</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="mode-col">
+                  <div class="mode-col-header">Air</div>
+                  <div class="mode-stack">
+                    <button type="button" class="chip-btn mode-btn" data-mode="aab" data-mult="1.0" data-label="Air AB">
+                      <span class="chip-main">AB</span>
+                    </button>
+                    <button type="button" class="chip-btn mode-btn" data-mode="arb" data-mult="1.4" data-label="Air RB">
+                      <span class="chip-main">RB</span>
+                    </button>
+                    <button type="button" class="chip-btn mode-btn" data-mode="asb" data-mult="2.3" data-label="Air SB">
+                      <span class="chip-main">SB</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Settings Bottom Sheet Modal -->
+        <div class="sheet-backdrop" id="sheetBackdrop"></div>
+        <aside class="settings-sheet" id="settingsSheet" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h2 class="sheet-title" id="settingsTitle">تنظیمات</h2>
+            <button type="button" class="sheet-done-btn" id="closeSettingsBtn">بستن</button>
+          </div>
+
+          <!-- Appearance: Light / Dark -->
+          <section class="section-group">
+            <div class="section-header">
+              <span class="section-title" id="appearanceLabel">تم روز و شب</span>
+              <span class="section-title-en ltr-iso">Appearance</span>
+            </div>
+            <div class="card">
+              <div class="segmented-control" id="themeSegment" data-active="dark" role="tablist">
+                <div class="segment-indicator"></div>
+                <button type="button" class="segment-btn active" data-theme-opt="dark" id="themeDarkBtn">شب</button>
+                <button type="button" class="segment-btn" data-theme-opt="light" id="themeLightBtn">روز</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Faction Theme -->
+          <section class="section-group">
+            <div class="section-header">
+              <span class="section-title" id="factionLabel">تم فکشن</span>
+              <span class="section-title-en ltr-iso">Faction Theme</span>
+            </div>
+            <div class="card">
+              <div class="faction-grid" id="factionGrid"></div>
+            </div>
+          </section>
+
+          <!-- Language: Persian / English -->
+          <section class="section-group">
+            <div class="section-header">
+              <span class="section-title" id="langLabel">زبان</span>
+              <span class="section-title-en ltr-iso">Language</span>
+            </div>
+            <div class="card">
+              <div class="segmented-control" id="langSegment" data-active="fa" role="tablist">
+                <div class="segment-indicator"></div>
+                <button type="button" class="segment-btn active" data-lang-opt="fa">فارسی</button>
+                <button type="button" class="segment-btn" data-lang-opt="en">English</button>
+              </div>
+            </div>
+          </section>
+        </aside>
+
+        <!-- Desktop Bottom Home Indicator -->
+        <div class="home-indicator-wrap" aria-hidden="true">
+          <div class="home-indicator"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STAGE_PRESETS = [35000, 40000, 45000];
+      const MATCH_PRESETS = [1000, 1200, 2000, 3000];
+      const STORAGE_KEY = "wt_calc_prefs_v1";
+
+      const FACTIONS = [
+        { id: "default", dot: "linear-gradient(135deg, #0A84FF, #30D158)", fa: "پیش‌فرض", en: "Default" },
+        { id: "usa", dot: "#C9A227", fa: "آمریکا", en: "USA" },
+        { id: "ussr", dot: "#D9382E", fa: "شوروی", en: "USSR" },
+        { id: "germany", dot: "linear-gradient(135deg, #8E9AAF, #D4A373)", fa: "آلمان", en: "Germany" },
+        { id: "china", dot: "#E04F3E", fa: "چین", en: "China" },
+        { id: "sweden", dot: "#0077B6", fa: "سوئد", en: "Sweden" },
+        { id: "israel", dot: "#3B82F6", fa: "اسرائیل", en: "Israel" },
+        { id: "uk", dot: "#2A9D8F", fa: "بریتانیا", en: "UK" }
+      ];
+
+      const I18N = {
+        fa: {
+          stageSubtitle: "محاسبه امتیاز استیج",
+          matchSubtitle: "محاسبه امتیاز مچ",
+          stageResult: "امتیاز مورد نیاز",
+          matchResult: "امتیاز محاسبه‌شده مچ",
+          stageInput: "مقدار هدف استیج",
+          matchInput: "امتیاز کسب‌شده در مچ",
+          rankTitle: "انتخاب رنک",
+          modeTitle: "انتخاب گیم مود",
+          copy: "کپی",
+          copied: "کپی شد",
+          settings: "تنظیمات",
+          done: "بستن",
+          appearance: "تم روز و شب",
+          dark: "شب",
+          light: "روز",
+          faction: "تم فکشن",
+          language: "زبان"
+        },
+        en: {
+          stageSubtitle: "Stage Score Calculator",
+          matchSubtitle: "Match Score Calculator",
+          stageResult: "Required Score",
+          matchResult: "Calculated Match Score",
+          stageInput: "Stage Target Score",
+          matchInput: "Score Earned in Match",
+          rankTitle: "Select Rank",
+          modeTitle: "Select Game Mode",
+          copy: "Copy",
+          copied: "Copied",
+          settings: "Settings",
+          done: "Done",
+          appearance: "Appearance",
+          dark: "Dark",
+          light: "Light",
+          faction: "Faction Theme",
+          language: "Language"
+        }
+      };
+
+      const state = {
+        tab: "stage",
+        stageValue: 40000,
+        matchValue: 1200,
+        rankId: "r5",
+        rankMult: 1.0,
+        rankLabel: "Rank 5",
+        modeId: "gsb",
+        modeMult: 1.8,
+        modeLabel: "Ground SB",
+        lastFormatted: "",
+        theme: "dark",
+        faction: "default",
+        lang: "fa"
+      };
+
+      // Load saved preferences safely
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (saved.theme === "light" || saved.theme === "dark") state.theme = saved.theme;
+        if (saved.lang === "fa" || saved.lang === "en") state.lang = saved.lang;
+        if (FACTIONS.some((f) => f.id === saved.faction)) state.faction = saved.faction;
+      } catch (_) {}
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ theme: state.theme, faction: state.faction, lang: state.lang })
+          );
+        } catch (_) {}
+      }
+
+      const appShell = document.getElementById("appShell");
+      const segmentedControl = document.getElementById("segmentedControl");
+      const segmentButtons = document.querySelectorAll(".segment-btn[data-tab]");
+      const headerTitle = document.getElementById("headerTitle");
+      const headerSubtitle = document.getElementById("headerSubtitle");
+      const resultLabel = document.getElementById("resultLabel");
+      const odometerDisplay = document.getElementById("odometerDisplay");
+      const selectionSummary = document.getElementById("selectionSummary");
+      const inputLabel = document.getElementById("inputLabel");
+      const inputLabelEn = document.getElementById("inputLabelEn");
+      const rankTitle = document.getElementById("rankTitle");
+      const modeTitle = document.getElementById("modeTitle");
+      const scoreInput = document.getElementById("scoreInput");
+      const clearBtn = document.getElementById("clearBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const copyBtnText = document.getElementById("copyBtnText");
+      const copyToast = document.getElementById("copyToast");
+      const toastText = document.getElementById("toastText");
+      const presetsContainer = document.getElementById("presetsContainer");
+      const rankButtons = document.querySelectorAll("#rankGrid .chip-btn");
+      const modeButtons = document.querySelectorAll("#modeCard .mode-btn");
+      const statusTime = document.getElementById("statusTime");
+
+      // Settings elements
+      const openSettingsBtn = document.getElementById("openSettingsBtn");
+      const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+      const sheetBackdrop = document.getElementById("sheetBackdrop");
+      const settingsSheet = document.getElementById("settingsSheet");
+      const settingsTitle = document.getElementById("settingsTitle");
+      const appearanceLabel = document.getElementById("appearanceLabel");
+      const factionLabel = document.getElementById("factionLabel");
+      const langLabel = document.getElementById("langLabel");
+      const themeSegment = document.getElementById("themeSegment");
+      const themeDarkBtn = document.getElementById("themeDarkBtn");
+      const themeLightBtn = document.getElementById("themeLightBtn");
+      const langSegment = document.getElementById("langSegment");
+      const factionGrid = document.getElementById("factionGrid");
+
+      let toastTimer = null;
+
+      // Update Live Clock in Desktop Status Bar
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        if (statusTime) statusTime.textContent = `${hh}:${mm}`;
+      }
+      updateClock();
+      setInterval(updateClock, 30000);
+
+      function applyPreferences() {
+        const t = I18N[state.lang];
+        appShell.dataset.theme = state.theme;
+        appShell.dataset.faction = state.faction;
+
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === "fa" ? "rtl" : "ltr";
+
+        headerTitle.textContent = state.tab === "stage" ? "Stage" : "Match";
+        headerSubtitle.textContent = state.tab === "stage" ? t.stageSubtitle : t.matchSubtitle;
+        resultLabel.textContent = state.tab === "stage" ? t.stageResult : t.matchResult;
+        inputLabel.textContent = state.tab === "stage" ? t.stageInput : t.matchInput;
+        inputLabelEn.textContent = state.tab === "stage" ? "Target Score" : "Match Score";
+        rankTitle.textContent = t.rankTitle;
+        modeTitle.textContent = t.modeTitle;
+        copyBtnText.textContent = t.copy;
+        toastText.textContent = t.copied;
+
+        settingsTitle.textContent = t.settings;
+        closeSettingsBtn.textContent = t.done;
+        appearanceLabel.textContent = t.appearance;
+        themeDarkBtn.textContent = t.dark;
+        themeLightBtn.textContent = t.light;
+        factionLabel.textContent = t.faction;
+        langLabel.textContent = t.language;
+
+        themeSegment.dataset.active = state.theme;
+        themeSegment.querySelectorAll(".segment-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.themeOpt === state.theme);
+        });
+
+        langSegment.dataset.active = state.lang;
+        langSegment.querySelectorAll(".segment-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.langOpt === state.lang);
+        });
+
+        renderFactionGrid();
+      }
+
+      function renderFactionGrid() {
+        factionGrid.innerHTML = "";
+        FACTIONS.forEach((f) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "faction-chip" + (f.id === state.faction ? " active" : "");
+          btn.dataset.factionId = f.id;
+          const dot = document.createElement("span");
+          dot.className = "faction-dot";
+          dot.style.background = f.dot;
+          const label = document.createElement("span");
+          label.textContent = state.lang === "fa" ? f.fa : f.en;
+          btn.appendChild(dot);
+          btn.appendChild(label);
+          btn.addEventListener("click", () => {
+            state.faction = f.id;
+            savePrefs();
+            applyPreferences();
+          });
+          factionGrid.appendChild(btn);
+        });
+      }
+
+      function openSettings() {
+        sheetBackdrop.classList.add("open");
+        settingsSheet.classList.add("open");
+        settingsSheet.setAttribute("aria-hidden", "false");
+      }
+
+      function closeSettings() {
+        sheetBackdrop.classList.remove("open");
+        settingsSheet.classList.remove("open");
+        settingsSheet.setAttribute("aria-hidden", "true");
+      }
+
+      openSettingsBtn.addEventListener("click", openSettings);
+      closeSettingsBtn.addEventListener("click", closeSettings);
+      sheetBackdrop.addEventListener("click", closeSettings);
+
+      themeSegment.querySelectorAll(".segment-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.theme = btn.dataset.themeOpt;
+          savePrefs();
+          applyPreferences();
+        });
+      });
+
+      langSegment.querySelectorAll(".segment-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.lang = btn.dataset.langOpt;
+          savePrefs();
+          applyPreferences();
+        });
+      });
+
+      function renderPresets() {
+        const list = state.tab === "stage" ? STAGE_PRESETS : MATCH_PRESETS;
+        const currentVal = state.tab === "stage" ? state.stageValue : state.matchValue;
+        presetsContainer.className = list.length === 4 ? "presets-row cols-4" : "presets-row";
+        presetsContainer.innerHTML = "";
+        list.forEach((val) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "preset-pill" + (currentVal === val ? " active" : "");
+          btn.textContent = val.toLocaleString("en-US");
+          btn.addEventListener("click", () => {
+            if (state.tab === "stage") state.stageValue = val;
+            else state.matchValue = val;
+            scoreInput.value = String(val);
+            renderPresets();
+            calculateAndRender(false);
+          });
+          presetsContainer.appendChild(btn);
+        });
+      }
+
+      // Vertical Slot-Machine Odometer Animation
+      function renderOdometer(formattedStr, instant) {
+        if (formattedStr === state.lastFormatted && !instant) return;
+        const chars = formattedStr.split("");
+        const existing = Array.from(odometerDisplay.children);
+
+        if (instant || existing.length !== chars.length) {
+          odometerDisplay.innerHTML = "";
+          chars.forEach((ch) => {
+            if (/[0-9]/.test(ch)) {
+              const win = document.createElement("span");
+              win.className = "odo-digit-window";
+              const strip = document.createElement("span");
+              strip.className = "odo-digit-strip";
+              for (let d = 0; d <= 9; d++) {
+                const cell = document.createElement("span");
+                cell.textContent = String(d);
+                strip.appendChild(cell);
+              }
+              const target = parseInt(ch, 10);
+              if (instant) {
+                strip.style.transition = "none";
+                strip.style.transform = `translateY(-${target * 10}%)`;
+              } else {
+                strip.style.transform = "translateY(0%)";
+                requestAnimationFrame(() => {
+                  requestAnimationFrame(() => {
+                    strip.style.transform = `translateY(-${target * 10}%)`;
+                  });
+                });
+              }
+              win.appendChild(strip);
+              odometerDisplay.appendChild(win);
+            } else {
+              const sep = document.createElement("span");
+              sep.className = "odo-sep";
+              sep.textContent = ch;
+              odometerDisplay.appendChild(sep);
+            }
+          });
+        } else {
+          chars.forEach((ch, idx) => {
+            const el = existing[idx];
+            if (/[0-9]/.test(ch) && el.classList.contains("odo-digit-window")) {
+              const strip = el.querySelector(".odo-digit-strip");
+              const target = parseInt(ch, 10);
+              strip.style.transition = "";
+              strip.style.transform = `translateY(-${target * 10}%)`;
+            }
+          });
+        }
+        state.lastFormatted = formattedStr;
+      }
+
+      function calculateAndRender(instant) {
+        let result = 0;
+        if (state.tab === "stage") {
+          result = Math.round(state.stageValue / state.rankMult / state.modeMult);
+        } else {
+          result = Math.round(state.matchValue * state.rankMult * state.modeMult);
+        }
+        if (!Number.isFinite(result) || result < 0) result = 0;
+        const formatted = result.toLocaleString("en-US");
+        selectionSummary.textContent = `${state.rankLabel} • ${state.modeLabel}`;
+        renderOdometer(formatted, instant);
+      }
+
+      function switchTab(nextTab) {
+        if (state.tab === nextTab) return;
+        state.tab = nextTab;
+        appShell.dataset.tab = nextTab;
+        segmentedControl.dataset.active = nextTab;
+        segmentButtons.forEach((b) => {
+          const isActive = b.dataset.tab === nextTab;
+          b.classList.toggle("active", isActive);
+          b.setAttribute("aria-selected", String(isActive));
+        });
+        if (nextTab === "stage") {
+          scoreInput.value = state.stageValue > 0 ? String(state.stageValue) : "";
+        } else {
+          scoreInput.value = state.matchValue > 0 ? String(state.matchValue) : "";
+        }
+        applyPreferences();
+        renderPresets();
+        calculateAndRender(false);
+      }
+
+      segmentButtons.forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      scoreInput.addEventListener("input", () => {
+        const cleaned = scoreInput.value.replace(/[^0-9]/g, "");
+        const num = cleaned ? parseInt(cleaned, 10) : 0;
+        if (state.tab === "stage") state.stageValue = num;
+        else state.matchValue = num;
+        renderPresets();
+        calculateAndRender(false);
+      });
+
+      clearBtn.addEventListener("click", () => {
+        scoreInput.value = "";
+        if (state.tab === "stage") state.stageValue = 0;
+        else state.matchValue = 0;
+        scoreInput.focus();
+        renderPresets();
+        calculateAndRender(false);
+      });
+
+      rankButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          rankButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.rankId = btn.dataset.rank;
+          state.rankMult = parseFloat(btn.dataset.mult);
+          state.rankLabel = btn.dataset.label;
+          calculateAndRender(false);
+        });
+      });
+
+      modeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          modeButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.modeId = btn.dataset.mode;
+          state.modeMult = parseFloat(btn.dataset.mult);
+          state.modeLabel = btn.dataset.label;
+          calculateAndRender(false);
+        });
+      });
+
+      function showToast() {
+        copyToast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          copyToast.classList.remove("show");
+        }, 1600);
+      }
+
+      copyBtn.addEventListener("click", () => {
+        const text = state.lastFormatted || "0";
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+        } catch (_) {}
+        document.body.removeChild(ta);
+        showToast();
+      });
+
+      // Initial Render
+      applyPreferences();
+      renderPresets();
+      calculateAndRender(true);
+    })();
+  </script>
+</body>
+</html>
