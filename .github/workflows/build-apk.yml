@@ -38,16 +38,88 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Generate Android launcher icons from www/icon.png
+        run: |
+          if [ -f "www/icon.png" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+            declare -A sizes=(
+              ["mipmap-mdpi"]=48
+              ["mipmap-hdpi"]=72
+              ["mipmap-xhdpi"]=96
+              ["mipmap-xxhdpi"]=144
+              ["mipmap-xxxhdpi"]=192
+            )
+            for dir in "${!sizes[@]}"; do
+              sz=${sizes[$dir]}
+              target="android/app/src/main/res/$dir"
+              mkdir -p "$target"
+              magick "www/icon.png" -resize ${sz}x${sz}! "$target/ic_launcher.png" 2>/dev/null || convert "www/icon.png" -resize ${sz}x${sz}! "$target/ic_launcher.png"
+              magick "www/icon.png" -resize ${sz}x${sz}! "$target/ic_launcher_round.png" 2>/dev/null || convert "www/icon.png" -resize ${sz}x${sz}! "$target/ic_launcher_round.png"
+              magick "www/icon.png" -resize ${sz}x${sz}! "$target/ic_launcher_foreground.png" 2>/dev/null || convert "www/icon.png" -resize ${sz}x${sz}! "$target/ic_launcher_foreground.png"
+            done
+          fi
+
       - name: Build Debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      - name: Sign Release APK (if secrets exist)
+        id: sign_release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/release-key.keystore
+            BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+            ./android/gradlew -p android assembleRelease --no-daemon
+            UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+            ALIGNED_APK="android/app/build/outputs/apk/release/app-release-aligned.apk"
+            SIGNED_APK="android/app/build/outputs/apk/release/app-release-signed.apk"
+            if [ -f "$UNSIGNED_APK" ]; then
+              "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED_APK" "$ALIGNED_APK"
+              "$BUILD_TOOLS/apksigner" sign \
+                --ks android/app/release-key.keystore \
+                --ks-pass "pass:$KEYSTORE_PASSWORD" \
+                --ks-key-alias "$KEY_ALIAS" \
+                --key-pass "pass:$KEY_PASSWORD" \
+                --out "$SIGNED_APK" \
+                "$ALIGNED_APK"
+              sha256sum "$SIGNED_APK" > android/app/build/outputs/apk/release/app-release-signed.apk.sha256
+              echo "signed=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "signed=false" >> "$GITHUB_OUTPUT"
+            fi
+            rm -f android/app/release-key.keystore
+          else
+            echo "Keystore secrets not set; skipping release signing."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate Debug SHA-256
+        run: |
+          sha256sum android/app/build/outputs/apk/debug/app-debug.apk > android/app/build/outputs/apk/debug/app-debug.apk.sha256
+
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: wt-event-calc-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/app-debug.apk.sha256
+          if-no-files-found: ignore
+
+      - name: Upload Signed Release APK artifact
+        uses: actions/upload-artifact@v4
+        if: always() && steps.sign_release.outputs.signed == 'true'
+        with:
+          name: wt-event-calc-release-signed-apk
+          path: |
+            android/app/build/outputs/apk/release/app-release-signed.apk
+            android/app/build/outputs/apk/release/app-release-signed.apk.sha256
           if-no-files-found: ignore
