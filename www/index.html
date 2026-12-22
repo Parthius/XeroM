@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>War Thunder Event Calculator — iOS 18</title>
+  <title>XeroM — War Thunder Event Calculator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -37,6 +37,7 @@
       --home-indicator-bg: rgba(255, 255, 255, 0.85);
       --toast-bg: rgba(38, 38, 42, 0.94);
       --toast-border: rgba(255, 255, 255, 0.16);
+      --splash-bg: rgba(0, 0, 0, 0.96);
 
       /* Dynamic iOS 18 System Accent */
       --accent: #0A84FF;
@@ -48,7 +49,6 @@
       --radius-card: 22px;
       --radius-md: 16px;
       --radius-sm: 12px;
-      /* Ultra-smooth spring physics */
       --spring: cubic-bezier(0.2, 0.9, 0.3, 1);
       --smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
       --font-fa: "Vazirmatn", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -85,6 +85,7 @@
       --home-indicator-bg: rgba(0, 0, 0, 0.78);
       --toast-bg: rgba(28, 28, 30, 0.92);
       --toast-border: rgba(255, 255, 255, 0.12);
+      --splash-bg: rgba(242, 242, 247, 0.96);
     }
 
     * {
@@ -252,6 +253,151 @@
       transition: background-color 0.45s var(--smooth), color 0.35s var(--smooth);
     }
 
+    /* Lightweight iOS 18 Splash Loader (Polished) */
+    .ios-splash {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: var(--splash-bg);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      opacity: 1;
+      transform: scale(1);
+      transition:
+        opacity 0.36s var(--smooth),
+        transform 0.42s var(--spring),
+        filter 0.36s var(--smooth),
+        visibility 0.36s var(--smooth);
+      will-change: opacity, transform, filter;
+    }
+
+    .ios-splash::before {
+      content: "";
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      filter: blur(18px);
+      opacity: 0.75;
+      pointer-events: none;
+      animation: splashPulse 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes splashPulse {
+      0%   { transform: scale(0.92); opacity: 0.55; }
+      100% { transform: scale(1.08); opacity: 0.85; }
+    }
+
+    .ios-splash.hide {
+      opacity: 0;
+      transform: scale(0.97);
+      filter: blur(6px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-core {
+      position: relative;
+      z-index: 1;
+      width: 66px;
+      height: 66px;
+      border-radius: 20px;
+      background: var(--surface-glass);
+      border: 0.5px solid var(--hairline-strong);
+      box-shadow: var(--hero-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ios-spinner {
+      position: relative;
+      width: 30px;
+      height: 30px;
+    }
+
+    .ios-spinner span {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 2.5px;
+      height: 8px;
+      margin-left: -1.25px;
+      border-radius: 999px;
+      background: var(--text-primary);
+      opacity: 0.14;
+      transform-origin: 50% 15px;
+      animation: iosSpinnerFade 0.88s linear infinite;
+    }
+
+    .ios-spinner span:nth-child(1)  { transform: rotate(0deg);    animation-delay: -0.88s; }
+    .ios-spinner span:nth-child(2)  { transform: rotate(30deg);   animation-delay: -0.806s; }
+    .ios-spinner span:nth-child(3)  { transform: rotate(60deg);   animation-delay: -0.733s; }
+    .ios-spinner span:nth-child(4)  { transform: rotate(90deg);   animation-delay: -0.66s; }
+    .ios-spinner span:nth-child(5)  { transform: rotate(120deg);  animation-delay: -0.586s; }
+    .ios-spinner span:nth-child(6)  { transform: rotate(150deg);  animation-delay: -0.513s; }
+    .ios-spinner span:nth-child(7)  { transform: rotate(180deg);  animation-delay: -0.44s; }
+    .ios-spinner span:nth-child(8)  { transform: rotate(210deg);  animation-delay: -0.366s; }
+    .ios-spinner span:nth-child(9)  { transform: rotate(240deg);  animation-delay: -0.293s; }
+    .ios-spinner span:nth-child(10) { transform: rotate(270deg);  animation-delay: -0.22s; }
+    .ios-spinner span:nth-child(11) { transform: rotate(300deg);  animation-delay: -0.146s; }
+    .ios-spinner span:nth-child(12) { transform: rotate(330deg);  animation-delay: -0.073s; }
+
+    @keyframes iosSpinnerFade {
+      0%   { opacity: 0.96; }
+      100% { opacity: 0.14; }
+    }
+
+    .splash-text-group {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .splash-brand {
+      font-family: var(--font-en);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text-primary);
+    }
+
+    .splash-sub {
+      font-family: var(--font-en);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      color: var(--text-tertiary);
+    }
+
+    .splash-bar {
+      position: relative;
+      z-index: 1;
+      width: 112px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--hairline-strong);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .splash-bar-fill {
+      height: 100%;
+      width: 18%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.35s var(--smooth);
+    }
+
     /* Default iOS Match Green */
     .app-shell[data-tab="match"][data-faction="default"] {
       --accent: #30D158;
@@ -261,8 +407,7 @@
       --accent-text: #04150A;
     }
 
-    /* Authentic Faction Themes (9 Nations) */
-    /* USA: Stars & Stripes Navy Blue + Warm Brass/Gold + Crimson Accent */
+    /* Authentic Faction Themes (10 Nations) */
     .app-shell[data-faction="usa"] {
       --accent: #3C78D8;
       --accent-soft: rgba(60, 120, 216, 0.22);
@@ -270,7 +415,6 @@
       --accent-secondary-glow: rgba(178, 34, 52, 0.24);
       --accent-text: #FFFFFF;
     }
-    /* USSR: Soviet Crimson Red + Gold Star glow */
     .app-shell[data-faction="ussr"] {
       --accent: #DA291C;
       --accent-soft: rgba(218, 41, 28, 0.22);
@@ -278,7 +422,6 @@
       --accent-secondary-glow: rgba(255, 199, 44, 0.2);
       --accent-text: #FFFFFF;
     }
-    /* Germany: Bundeswehr Slate/Iron + Gold Ochre */
     .app-shell[data-faction="germany"] {
       --accent: #FFCE00;
       --accent-soft: rgba(255, 206, 0, 0.18);
@@ -286,7 +429,6 @@
       --accent-secondary-glow: rgba(255, 206, 0, 0.22);
       --accent-text: #161408;
     }
-    /* China: Imperial Vermilion Red + Star Yellow */
     .app-shell[data-faction="china"] {
       --accent: #EE1C25;
       --accent-soft: rgba(238, 28, 37, 0.2);
@@ -294,7 +436,6 @@
       --accent-secondary-glow: rgba(255, 255, 0, 0.18);
       --accent-text: #FFFFFF;
     }
-    /* Sweden: Authentic Nordic Blue + Bright Sun Yellow */
     .app-shell[data-faction="sweden"] {
       --accent: #FECC02;
       --accent-soft: rgba(254, 204, 2, 0.18);
@@ -302,7 +443,6 @@
       --accent-secondary-glow: rgba(254, 204, 2, 0.22);
       --accent-text: #061826;
     }
-    /* Israel: Star of David Azure Blue + Pure White glow */
     .app-shell[data-faction="israel"] {
       --accent: #005EB8;
       --accent-soft: rgba(0, 94, 184, 0.22);
@@ -310,7 +450,6 @@
       --accent-secondary-glow: rgba(255, 255, 255, 0.16);
       --accent-text: #FFFFFF;
     }
-    /* UK: Royal Navy Blue + Union Jack Scarlet */
     .app-shell[data-faction="uk"] {
       --accent: #0160A8;
       --accent-soft: rgba(1, 96, 168, 0.24);
@@ -318,12 +457,18 @@
       --accent-secondary-glow: rgba(200, 16, 46, 0.24);
       --accent-text: #FFFFFF;
     }
-    /* Japan: Hinomaru Crimson Sun + Pure Crisp White */
     .app-shell[data-faction="japan"] {
       --accent: #BC002D;
       --accent-soft: rgba(188, 0, 45, 0.2);
       --accent-glow: rgba(188, 0, 45, 0.34);
       --accent-secondary-glow: rgba(255, 255, 255, 0.18);
+      --accent-text: #FFFFFF;
+    }
+    .app-shell[data-faction="france"] {
+      --accent: #0055A4;
+      --accent-soft: rgba(0, 85, 164, 0.24);
+      --accent-glow: rgba(0, 85, 164, 0.38);
+      --accent-secondary-glow: rgba(239, 65, 53, 0.24);
       --accent-text: #FFFFFF;
     }
 
@@ -1078,6 +1223,24 @@
       <main class="app-shell" id="appShell" data-tab="stage" data-theme="dark" data-faction="default">
         <div class="ambient-bg" aria-hidden="true"></div>
 
+        <!-- Lightweight iOS 18 Splash Loader (Polished) -->
+        <div class="ios-splash" id="iosSplash" aria-hidden="true">
+          <div class="splash-core">
+            <div class="ios-spinner">
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="splash-text-group">
+            <span class="splash-brand">XeroM</span>
+            <span class="splash-sub">Event Calculator</span>
+          </div>
+          <div class="splash-bar">
+            <div class="splash-bar-fill" id="splashBarFill"></div>
+          </div>
+        </div>
+
         <!-- iOS Floating Toast -->
         <div class="toast" id="copyToast" role="status" aria-live="polite">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -1327,7 +1490,7 @@
     (function () {
       const STAGE_PRESETS = [35000, 40000, 45000];
       const MATCH_PRESETS = [1000, 1200, 2000, 3000];
-      const STORAGE_KEY = "wt_calc_prefs_v2";
+      const STORAGE_KEY = "wt_calc_prefs_v3";
 
       const FACTIONS = [
         { id: "default", dot: "linear-gradient(135deg, #0A84FF, #30D158)", fa: "پیش‌فرض", en: "Default" },
@@ -1338,7 +1501,8 @@
         { id: "sweden", dot: "linear-gradient(135deg, #006AA7 0%, #006AA7 55%, #FECC02 55%, #FECC02 100%)", fa: "سوئد", en: "Sweden" },
         { id: "israel", dot: "linear-gradient(180deg, #005EB8 0%, #FFFFFF 50%, #005EB8 100%)", fa: "اسرائیل", en: "Israel" },
         { id: "uk", dot: "linear-gradient(135deg, #012169 0%, #FFFFFF 50%, #C8102E 100%)", fa: "بریتانیا", en: "UK" },
-        { id: "japan", dot: "radial-gradient(circle, #BC002D 0%, #BC002D 45%, #FFFFFF 48%, #FFFFFF 100%)", fa: "ژاپن", en: "Japan" }
+        { id: "japan", dot: "radial-gradient(circle, #BC002D 0%, #BC002D 45%, #FFFFFF 48%, #FFFFFF 100%)", fa: "ژاپن", en: "Japan" },
+        { id: "france", dot: "linear-gradient(90deg, #0055A4 0%, #0055A4 33.3%, #FFFFFF 33.3%, #FFFFFF 66.6%, #EF4135 66.6%, #EF4135 100%)", fa: "فرانسه", en: "France" }
       ];
 
       const I18N = {
@@ -1380,7 +1544,7 @@
           light: "Light",
           faction: "Faction Theme",
           language: "Language",
-          about: "درباره برنامه"
+          about: "About"
         }
       };
 
@@ -1400,7 +1564,6 @@
         lang: "fa"
       };
 
-      // Load saved preferences safely
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
         if (saved.theme === "light" || saved.theme === "dark") state.theme = saved.theme;
@@ -1418,6 +1581,8 @@
       }
 
       const appShell = document.getElementById("appShell");
+      const iosSplash = document.getElementById("iosSplash");
+      const splashBarFill = document.getElementById("splashBarFill");
       const segmentedControl = document.getElementById("segmentedControl");
       const segmentButtons = document.querySelectorAll(".segment-btn[data-tab]");
       const headerTitle = document.getElementById("headerTitle");
@@ -1440,7 +1605,6 @@
       const modeButtons = document.querySelectorAll("#modeCard .mode-btn");
       const statusTime = document.getElementById("statusTime");
 
-      // Settings elements
       const openSettingsBtn = document.getElementById("openSettingsBtn");
       const closeSettingsBtn = document.getElementById("closeSettingsBtn");
       const sheetBackdrop = document.getElementById("sheetBackdrop");
@@ -1457,6 +1621,21 @@
       const factionGrid = document.getElementById("factionGrid");
 
       let toastTimer = null;
+      let splashDismissed = false;
+
+      function setSplashProgress(pct) {
+        if (!splashBarFill) return;
+        splashBarFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      }
+
+      function dismissSplash() {
+        if (!iosSplash || splashDismissed) return;
+        splashDismissed = true;
+        setSplashProgress(100);
+        setTimeout(() => {
+          iosSplash.classList.add("hide");
+        }, 110);
+      }
 
       function updateClock() {
         const now = new Date();
@@ -1740,6 +1919,17 @@
       applyPreferences();
       renderPresets();
       calculateAndRender(true);
+      requestAnimationFrame(() => setSplashProgress(62));
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => setSplashProgress(88)).catch(() => {});
+      }
+
+      window.addEventListener("load", () => {
+        setSplashProgress(100);
+        setTimeout(dismissSplash, 180);
+      });
+      setTimeout(dismissSplash, 1100);
     })();
   </script>
 </body>
